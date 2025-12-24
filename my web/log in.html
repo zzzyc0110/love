@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>登录</title>
+  <style>
+    body{
+        margin: 0;
+        background:
+        linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+        url("背景.jpg");
+
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        align-items:center; 
+        justify-content:center;
+        display: flex;
+    }
+    .card{
+      width:min(420px, 92vw);
+      background: rgba(255, 198, 198, 0.92);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+    }
+    h1{ margin: 0 0 14px; font-size: 22px; color:#111827;}
+    label{ display:block; margin-top: 12px; font-size: 14px; color:#374151;}
+    input{
+      width:100%; box-sizing:border-box;
+      margin-top: 6px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid #d1d5db;
+      outline:none;
+    }
+    input:focus{ border-color:#2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .row{ display:flex; gap:10px; margin-top: 16px; }
+    button{
+      flex:1; border:0; border-radius: 10px; padding: 10px 12px;
+      cursor:pointer; font-weight:600;
+    }
+    .btn-primary{ background:#2563eb; color:white; }
+    .btn-secondary{ background:#e5e7eb; color:#111827; }
+    .msg{ margin-top: 12px; font-size: 13px; color:#b91c1c; min-height: 18px;}
+    .hint{ margin-top: 10px; font-size: 12px; color:#6b7280; }
+    code{ background:#f3f4f6; padding:2px 6px; border-radius: 6px; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>登录到情侣空间</h1>
+
+    <form id="loginForm">
+      <label>账号</label>
+      <input id="username" type="text" autocomplete="username" placeholder="请输入账号" required />
+
+      <label>密码</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+
+      <div class="row">
+        <button class="btn-primary" type="submit">登录</button>
+        <button class="btn-secondary" type="button" id="clearBtn">清空</button>
+      </div>
+
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const DEMO_USER = "TikiandPeter";
+    const DEMO_PASS = "20251129";
+
+    const form = document.getElementById("loginForm");
+    const msg = document.getElementById("msg");
+    const clearBtn = document.getElementById("clearBtn");
+
+    clearBtn.addEventListener("click", () => {
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      msg.textContent = "";
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value;
+
+      if (u === DEMO_USER && p === DEMO_PASS) {
+        // 登录成功：写入“会话标记”
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("loginUser", u);
+
+        // 跳转到受保护页面
+        window.location.href = "首页.html";
+      } else {
+        msg.textContent = "账号或密码错误，请重试。";
+      }
+    });
+  </script>
+</body>
+</html>

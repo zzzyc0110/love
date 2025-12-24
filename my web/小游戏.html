@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>接住爱心小游戏</title>
+  <style>
+    :root{
+      --glass: rgba(255, 182, 193, 0.22);
+      --glass2: rgba(255, 200, 160, 0.18);
+      --line: rgba(255,255,255,0.25);
+      --txt: rgba(255,255,255,0.92);
+      --hot: #ff6fae;
+    }
+
+    body{
+      margin: 0;
+      min-height: 100vh;
+      color: var(--txt);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC","Microsoft Yahei", sans-serif;
+      background:
+        linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)),
+        url("背景.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .wrap{
+      width: min(980px, calc(100% - 12px));
+      display: grid;
+      gap: 14px;
+    }
+
+    .top{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--glass), var(--glass2));
+      border: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.18);
+    }
+
+    .title{
+      display: grid;
+      gap: 2px;
+    }
+    .title b{
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+    .title span{
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .stats{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .pill{
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.20);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn{
+      cursor: pointer;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255,111,174,0.9), rgba(255,200,160,0.85));
+      box-shadow: 0 10px 22px rgba(255,120,170,0.26);
+      transition: transform .15s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0px) scale(0.99); }
+
+    .game{
+      position: relative;
+      height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.26);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    canvas{
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hint{
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .overlay{
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .overlay.show{
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card{
+      width: min(520px, calc(100% - 30px));
+      border-radius: 22px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, rgba(255,182,193,0.30), rgba(255,200,160,0.26));
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.30);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: center;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card h2{
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+    .card p{
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.95;
+      line-height: 1.7;
+    }
+
+    .card .big{
+      font-size: 34px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.95);
+      text-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    }
+
+    .card .row{
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .ghost{
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.92);
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      transition: transform .15s ease;
+    }
+    .ghost:hover{ transform: translateY(-1px); }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <b>接住爱心 ❤</b>
+        <span>给她的小游戏：越接越甜（键盘/触屏都能玩）</span>
+      </div>
+      <div class="stats">
+        <div class="pill">分数：<span id="score">0</span></div>
+        <div class="pill">生命：<span id="life">3</span></div>
+        <div class="pill">连击：<span id="combo">0</span></div>
+        <button class="btn" id="btnStart">开始/暂停</button>
+        <button class="ghost" id="btnReset">重开</button>
+      </div>
+    </div>
+
+    <div class="game">
+      <canvas id="cv"></canvas>
+
+      <div class="overlay show" id="overlay">
+        <div class="card">
+          <h2>规则很简单</h2>
+          <p>左右移动小篮子接住爱心。漏掉会扣生命，连击越高掉落越快。</p>
+          <div class="big">❤</div>
+          <div class="row">
+            <button class="btn" id="btnPlay">开始游戏</button>
+            <button class="ghost" id="btnTip">怎么操作？</button>
+          </div>
+          <p id="tipText" style="display:none">
+            电脑：← → 或 A D<br/>
+            手机：手指在屏幕上拖动篮子
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">
+      <b>小彩蛋：</b>分数达到 30 会出现一句“给她的话”。你可以在代码里改成你想写的那句甜话。
+    </div>
+  </div>
+
+  <script>
+    // ====== 基本设置 ======
+    const canvas = document.getElementById("cv");
+    const ctx = canvas.getContext("2d");
+
+    function fitCanvas(){
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", fitCanvas);
+    fitCanvas();
+
+    const $score = document.getElementById("score");
+    const $life  = document.getElementById("life");
+    const $combo = document.getElementById("combo");
+
+    const overlay = document.getElementById("overlay");
+    const btnStart = document.getElementById("btnStart");
+    const btnReset = document.getElementById("btnReset");
+    const btnPlay  = document.getElementById("btnPlay");
+    const btnTip   = document.getElementById("btnTip");
+    const tipText  = document.getElementById("tipText");
+
+    // ====== 游戏状态 ======
+    let running = false;
+    let score = 0;
+    let life = 3;
+    let combo = 0;
+
+    // 你可以改这句“彩蛋甜话”
+    const secretMsg = "宝宝今天也超级可爱 ❤";
+
+    // 篮子
+    const basket = {
+      w: 120,
+      h: 18,
+      x: 200,
+      y: 0,
+      vx: 0
+    };
+
+    // 爱心
+    const hearts = [];
+    function spawnHeart(){
+      const w = canvas.getBoundingClientRect().width;
+      const x = Math.random() * (w - 26) + 13;
+      const base = 70; // 基础速度
+      const speed = base + combo * 4; // 连击越高越快
+      it.vy = speed/60
+      hearts.push({
+        x,
+        y: -20,
+        r: 12,
+        vy: speed / 60
+      });
+    }
+
+    let lastSpawn = 0;
+
+    function resetGame(){
+      running = false;
+      score = 0;
+      life = 3;
+      combo = 0;
+      hearts.length = 0;
+      updateHUD();
+      overlay.classList.add("show");
+    }
+
+    function updateHUD(){
+      $score.textContent = score;
+      $life.textContent = life;
+      $combo.textContent = combo;
+    }
+
+    // ====== 控制（键盘 + 触屏拖动） ======
+    const keys = new Set();
+    window.addEventListener("keydown", (e) => {
+      if(["ArrowLeft","ArrowRight","a","d","A","D"," "].includes(e.key)) e.preventDefault();
+      keys.add(e.key);
+      if(e.key === " ") toggleRun();
+    });
+    window.addEventListener("keyup", (e) => keys.delete(e.key));
+
+    let dragging = false;
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; moveBasketTo(e); });
+    canvas.addEventListener("pointermove", (e) => { if(dragging) moveBasketTo(e); });
+    window.addEventListener("pointerup", () => dragging = false);
+
+    function moveBasketTo(e){
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      basket.x = px - basket.w/2;
+    }
+
+    // ====== 主循环 ======
+    function toggleRun(){
+      running = !running;
+      if(running){
+        overlay.classList.remove("show");
+      }
+    }
+
+    btnStart.addEventListener("click", toggleRun);
+    btnReset.addEventListener("click", resetGame);
+    btnPlay.addEventListener("click", () => { resetGame(); running = true; overlay.classList.remove("show"); });
+    btnTip.addEventListener("click", () => {
+      tipText.style.display = tipText.style.display === "none" ? "block" : "none";
+    });
+
+    function step(ts){
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+
+      // 篮子位置
+      basket.y = h - 34;
+
+      // 键盘移动
+      const speed = 7;
+      let dx = 0;
+      if(keys.has("ArrowLeft") || keys.has("a") || keys.has("A")) dx -= speed;
+      if(keys.has("ArrowRight") || keys.has("d") || keys.has("D")) dx += speed;
+      basket.x += dx;
+      basket.x = Math.max(10, Math.min(w - basket.w - 10, basket.x));
+
+      if(running){
+        // 生成爱心
+        if(!lastSpawn) lastSpawn = ts;
+        const interval = Math.max(420, 900 - combo * 35); // 连击越高生成越快（有上限）
+        if(ts - lastSpawn > interval){
+          spawnHeart();
+          lastSpawn = ts;
+        }
+
+        // 更新爱心
+        for(let i = hearts.length - 1; i >= 0; i--){
+          const it = hearts[i];
+          it.y += it.vy * 60;
+
+          // 碰撞检测
+          const hit =
+            it.x > basket.x &&
+            it.x < basket.x + basket.w &&
+            it.y + it.r > basket.y &&
+            it.y - it.r < basket.y + basket.h;
+
+          if(hit){
+            hearts.splice(i, 1);
+            score += 1;
+            combo += 1;
+            updateHUD();
+          }else if(it.y > h + 30){
+            // 漏掉
+            hearts.splice(i, 1);
+            life -= 1;
+            combo = 0;
+            updateHUD();
+            if(life <= 0){
+              running = false;
+              overlay.classList.add("show");
+              document.querySelector(".card h2").textContent = "游戏结束";
+              document.querySelector(".card p").textContent = "你没接住爱心，但你接住了我 ❤（点重开再来）";
+            }
+          }
+        }
+      }
+
+      // 绘制
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackdrop(w, h);
+      drawBasket(w, h);
+      drawHearts(w, h);
+
+      // 彩蛋
+      if(score === 30){
+        drawToast(secretMsg, w, h);
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function drawBackdrop(w, h){
+      // 轻微“舞台聚光”
+      const g = ctx.createRadialGradient(w/2, h*0.6, 40, w/2, h*0.6, Math.max(w,h)*0.7);
+      g.addColorStop(0, "rgba(255,255,255,0.10)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,w,h);
+    }
+
+    function drawBasket(w, h){
+      // 篮子：粉橘渐变条
+      const x = basket.x, y = basket.y;
+      const grad = ctx.createLinearGradient(x, y, x + basket.w, y);
+      grad.addColorStop(0, "rgba(255,111,174,0.85)");
+      grad.addColorStop(1, "rgba(255,200,160,0.85)");
+      ctx.fillStyle = grad;
+
+      roundRect(ctx, x, y, basket.w, basket.h, 10);
+      ctx.fill();
+
+      // 篮子上沿高光
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, x, y, basket.w, basket.h, 10);
+      ctx.stroke();
+    }
+
+    function drawHearts(w, h){
+      for(const it of hearts){
+        drawHeart(it.x, it.y, it.r);
+      }
+    }
+
+    function drawHeart(x, y, size){
+      // 简单心形
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size/12, size/12);
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(0, 0, -10, 0, -10, 6);
+      ctx.bezierCurveTo(-10, 12, 0, 14, 0, 20);
+      ctx.bezierCurveTo(0, 14, 10, 12, 10, 6);
+      ctx.bezierCurveTo(10, 0, 0, 0, 0, 6);
+      ctx.closePath();
+
+      // 粉色渐变填充
+      const g = ctx.createLinearGradient(-10, 0, 10, 20);
+      g.addColorStop(0, "rgba(255,111,174,0.95)");
+      g.addColorStop(1, "rgba(255,200,160,0.95)");
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.40)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawToast(text, w, h){
+      ctx.save();
+      ctx.font = "700 14px system-ui, -apple-system, Segoe UI, Roboto";
+      const padX = 14, padY = 10;
+      const tw = ctx.measureText(text).width;
+      const boxW = tw + padX*2;
+      const boxH = 38;
+
+      const x = (w - boxW)/2;
+      const y = h * 0.18;
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      roundRect(ctx, x, y, boxW, boxH, 14);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1;
+      roundRect(ctx, x, y, boxW, boxH, 14);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fillText(text, x + padX, y + 24);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
